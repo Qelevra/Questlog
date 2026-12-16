@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Questlog" />
+  <meta name="theme-color" content="#271F17" />
+  <title>Questlog</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP RPG HEADER -->
+    <header class="rpg-header">
+      <div class="header-left" id="headerBrandBtn" role="button" tabindex="0" aria-label="Zur Startseite">
+        <div class="brand-crest">
+          <svg viewBox="0 0 24 24" class="crest-svg" aria-hidden="true">
+            <path d="M 12,7 C 9,5.5 5.5,5.5 3.5,6.8 L 3.5,18 C 5.5,16.8 9,16.8 12,18.5 C 15,16.8 18.5,16.8 20.5,18 L 20.5,6.8 C 18.5,5.5 15,5.5 12,7 Z"
+                  fill="#FFD426" stroke="#5C360E" stroke-width="1.3" stroke-linejoin="round" />
+            <path d="M 12,7 L 12,18.5" stroke="#5C360E" stroke-width="1.3" />
+          </svg>
+        </div>
+        <span class="brand-title">QUESTLOG</span>
+      </div>
+
+      <div class="header-actions">
+        <button id="optionsBtn" class="rpg-action-btn icon-only-btn" type="button" title="Optionen & JSON Import/Export" aria-label="Optionen">
+          <svg viewBox="0 0 24 24" class="btn-svg" aria-hidden="true">
+            <path d="M 3,6 L 10,5 L 15,6 L 15,19 L 10,18 L 3,19 Z"
+                  fill="#D8B37A" stroke="#3E230E" stroke-width="1.2" stroke-linejoin="round" />
+            <path d="M 10,5 L 10,18" stroke="#5C360E" stroke-width="1.1" />
+            <path d="M 21,3 C 17,4 14,8 13,14 L 11,19 L 14,16 C 18,14 21,9 21,3 Z"
+                  fill="#F7EAD0" stroke="#5C360E" stroke-width="1.1" stroke-linejoin="round" />
+            <path d="M 11,19 L 19,6" stroke="#8A6C38" stroke-width="1.0" />
+          </svg>
+        </button>
+        <button id="newQuestBtn" class="rpg-primary-btn" type="button">! Neue Quest</button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="main-stage">
+      <!-- VIEW 1: HOME / TAGESÜBERSICHT -->
+      <section id="homeView" class="parchment-panel view-active">
+        <div class="ornament tl"></div>
+        <div class="ornament tr"></div>
+        <div class="ornament bl"></div>
+        <div class="ornament br"></div>
+        <div class="wax-seal" aria-hidden="true"><span>⚜</span></div>
+
+        <div class="parchment-content">
+          <div class="home-hero">
+            <h1 class="home-calligraphy">Questlog</h1>
+            <div class="home-divider"></div>
+            <p id="homeDateText" class="home-date"></p>
+          </div>
+
+          <div class="section-row">
+            <h2 class="parchment-heading">OFFENE QUESTS DES TAGES</h2>
+            <span id="homeOpenCount" class="parchment-meta">0 offen</span>
+          </div>
+
+          <div class="parchment-box">
+            <p id="homeEmptyMsg" class="empty-msg hidden">
+              Alle Quests für heute erledigt! Zeit zum Ausruhen oder eine neue Quest anzunehmen.
+            </p>
+            <div id="homeQuestList" class="home-quest-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: QUESTLISTE -->
+      <section id="listView" class="dark-panel hidden">
+        <div class="list-header-row">
+          <h2 class="gold-heading">QUESTS</h2>
+          <span id="questCountBadge" class="count-badge">Quests: 0</span>
+        </div>
+
+        <div class="search-wrap">
+          <input id="searchInput" type="search" class="dark-input" placeholder="🔍 Quests & Notizen durchsuchen..." />
+        </div>
+
+        <div class="status-switch">
+          <button id="statusActiveBtn" type="button" class="filter-pill active">Aktiv</button>
+          <button id="statusArchiveBtn" type="button" class="filter-pill">Archiv</button>
+        </div>
+
+        <div class="category-pills">
+          <button type="button" class="filter-pill cat-pill active" data-cat="all">🏠 Alle</button>
+          <button type="button" class="filter-pill cat-pill" data-cat="Main"><span class="bang cat-main">!</span> Haupt</button>
+          <button type="button" class="filter-pill cat-pill" data-cat="Side"><span class="bang cat-side">!</span> Neben</button>
+          <button type="button" class="filter-pill cat-pill" data-cat="Daily"><span class="bang cat-daily">!</span> Täglich</button>
+          <button type="button" class="filter-pill cat-pill" data-cat="Weekly"><span class="bang cat-weekly">!</span> Wöchentlich</button>
+        </div>
+
+        <label id="showAllWeeklyWrap" class="weekly-edit-toggle hidden">
+          <input id="showAllWeeklyCheck" type="checkbox" />
+          <span>Auch andere Wochentage zum Bearbeiten zeigen</span>
+        </label>
+
+        <div id="groupedQuestList" class="grouped-quest-list"></div>
+      </section>
+
+      <!-- VIEW 3: QUEST DETAIL SCROLL -->
+      <section id="detailView" class="parchment-panel hidden">
+        <div class="ornament tl"></div>
+        <div class="ornament tr"></div>
+        <div class="ornament bl"></div>
+        <div class="ornament br"></div>
+        <div class="wax-seal" aria-hidden="true"><span>⚜</span></div>
+
+        <div class="parchment-content">
+          <div class="detail-top-bar">
+            <button id="backBtn" type="button" class="rpg-action-btn small-btn">← Zurück</button>
+            <button id="pinQuestBtn" type="button" class="rpg-action-btn small-btn">☆ Verfolgen</button>
+          </div>
+
+          <input id="detailTitleInput" type="text" class="detail-title-input" placeholder="Quest-Titel..." />
+
+          <div class="parchment-box meta-box">
+            <div class="meta-grid">
+              <div class="meta-field">
+                <label for="detailCategorySelect">KATEGORIE</label>
+                <select id="detailCategorySelect" class="parchment-input">
+                  <option value="Main">Hauptquest (!)</option>
+                  <option value="Side">Nebenquest (!)</option>
+                  <option value="Daily">Tägliche Quest (!)</option>
+                  <option value="Weekly">Wöchentliche Quest (!)</option>
+                </select>
+              </div>
+              <div class="meta-field">
+                <label for="detailGiverInput">AUFTRAGGEBER / GEBIET</label>
+                <input id="detailGiverInput" type="text" class="parchment-input" placeholder="z. B. Alltag, Arbeit..." />
+              </div>
+            </div>
+
+            <!-- Pop-up only for Weekly Quests -->
+            <div id="weeklySchedulePanel" class="weekly-schedule-panel hidden">
+              <div class="weekly-schedule-title">
+                <span class="weekly-badge-dot">!</span>
+                <span>WIEDERHOLUNG AN WOCHENTAGEN (NUR AN DIESEN TAGEN SICHTBAR)</span>
+              </div>
+              <div id="weekdayButtons" class="weekday-buttons">
+                <button type="button" class="weekday-btn" data-day="1">Mo</button>
+                <button type="button" class="weekday-btn" data-day="2">Di</button>
+                <button type="button" class="weekday-btn" data-day="3">Mi</button>
+                <button type="button" class="weekday-btn" data-day="4">Do</button>
+                <button type="button" class="weekday-btn" data-day="5">Fr</button>
+                <button type="button" class="weekday-btn" data-day="6">Sa</button>
+                <button type="button" class="weekday-btn" data-day="0">So</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="parchment-box">
+            <div class="section-row tight">
+              <h3 class="parchment-heading">ZIELE</h3>
+              <span id="detailObjectiveSummary" class="parchment-meta">0/0 Ziele</span>
+            </div>
+            <div id="objectivesList" class="objectives-list"></div>
+            <div class="add-objective-row">
+              <input id="newObjectiveInput" type="text" class="parchment-input" placeholder="Neues Teilziel hinzufügen..." />
+              <button id="addObjectiveBtn" type="button" class="rpg-action-btn small-btn">+ Ziel</button>
+            </div>
+          </div>
+
+          <div class="notes-section">
+            <div class="section-row tight">
+              <h3 class="parchment-heading">BESCHREIBUNG</h3>
+              <div class="notes-actions">
+                <button id="undoPhraseBtn" type="button" class="rpg-action-btn small-btn hidden">↩ Rückgängig</button>
+                <button id="phraseBtn" type="button" class="rpg-action-btn small-btn">✨ Fantasy-Stil</button>
+              </div>
+            </div>
+            <textarea id="detailNotesInput" class="parchment-textarea" rows="6" placeholder="Notizen, Details oder Aufgabenbeschreibung eingeben..."></textarea>
+          </div>
+
+          <div class="detail-footer">
+            <span id="detailTimestampText" class="parchment-meta"></span>
+            <div class="footer-btns">
+              <button id="deleteQuestBtn" type="button" class="rpg-action-btn">Aufgeben</button>
+              <button id="completeQuestBtn" type="button" class="rpg-action-btn complete-quest-btn">
+                <span id="completeQuestBadge" class="q-badge">?</span>
+                <span id="completeQuestBtnLabel">Quest abschließen</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM TAB BAR FOR IPHONE -->
+    <nav class="bottom-nav" aria-label="Navigation">
+      <button id="navHomeBtn" type="button" class="nav-tab active">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Home</span>
+      </button>
+      <button id="navListBtn" type="button" class="nav-tab">
+        <span class="nav-icon">📜</span>
+        <span class="nav-label">Quests</span>
+        <span id="navDailyPill" class="nav-badge hidden">0</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- OPTIONS / JSON IMPORT-EXPORT MODAL -->
+  <div id="optionsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="optionsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="optionsModalTitle" class="gold-heading">OPTIONEN &amp; DATEN</h2>
+        <button id="closeOptionsBtn" type="button" class="rpg-action-btn small-btn">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-desc">
+          Alle Quests werden lokal auf deinem iPhone gespeichert. Mit Export/Import kannst du jederzeit Backups sichern oder Daten aus der Windows-Version übernehmen.
+        </p>
+
+        <div class="modal-btn-stack">
+          <button id="exportJsonBtn" type="button" class="rpg-primary-btn full-btn">⬇ JSON-Backup herunterladen</button>
+          <button id="copyJsonBtn" type="button" class="rpg-action-btn full-btn">📋 JSON in Zwischenablage kopieren</button>
+          <button id="importJsonBtn" type="button" class="rpg-action-btn full-btn">⬆ JSON-Datei importieren</button>
+          <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+
+        <div class="ios-tip-box">
+          <strong>Auf dem iPhone als App nutzen:</strong><br />
+          In Safari unten auf <strong>Teilen</strong> tippen und <strong>„Zum Home-Bildschirm“</strong> wählen – Questlog startet dann im Vollbild mit dem gelben Buch-Icon.
+        </div>
+
+        <div class="modal-danger-zone">
+          <button id="resetDemoBtn" type="button" class="rpg-action-btn full-btn">Beispiel-Quests zurücksetzen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastBanner" class="toast-banner hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
