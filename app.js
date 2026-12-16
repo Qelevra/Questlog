@@ -19,8 +19,6 @@
     categoryFilter: 'all',
     searchQuery: '',
     showAllWeeklyDays: false,
-    undoSnapshot: null,
-    undoQuestId: null,
     toastTimer: null
   };
 
@@ -226,67 +224,6 @@
       if (state.data.Quests[i].Id === id) return state.data.Quests[i];
     }
     return null;
-  }
-
-  function phraseFantasy(rawText, quest) {
-    var input = (rawText || '').trim();
-    if (!input) return '';
-
-    var lines = input.replace(/\r\n/g, '\n').split('\n').map(function (l) { return l.trim(); }).filter(function (l) {
-      if (!l) return false;
-      if (l.indexOf('Hört, Streiter!') === 0 ||
-          l.indexOf('Ein bedeutsamer Ruf') === 0 ||
-          l.indexOf('Wie jeden Morgen ruft') === 0 ||
-          l.indexOf('Die wiederkehrende Wochenpflicht') === 0 ||
-          l.indexOf('Vollbringt diese Tat') === 0) {
-        return false;
-      }
-      return true;
-    }).map(function (l) {
-      return l.replace(/^•\s*Schreitet zur Tat:\s*/i, '').replace(/^[-•*]\s*/, '').trim();
-    }).filter(Boolean);
-
-    if (lines.length === 0) return input;
-
-    var giver = getGiverDisplay(quest);
-    var title = (quest.Title || 'Dieser Auftrag').trim();
-    var header = '';
-    if (quest.Category === 'Main') {
-      header = 'Ein bedeutsamer Ruf erschallt von ' + giver + ' – die Quest „' + title + '“ verlangt Euren vollen Mut:';
-    } else if (quest.Category === 'Daily') {
-      header = 'Wie jeden Morgen ruft ' + giver + ' zur gewohnten Pflicht („' + title + '“):';
-    } else if (quest.Category === 'Weekly') {
-      header = 'Die wiederkehrende Wochenpflicht von ' + giver + ' („' + title + '“) steht heute wieder an:';
-    } else {
-      header = 'Hört, Streiter! ' + giver + ' bittet Euch bei „' + title + '“ um Beistand:';
-    }
-
-    var vocab = [
-      ['Computer', 'Runenstein'],
-      ['PC', 'Runenwerk'],
-      ['E-Mail', 'Brieftaube'],
-      ['Mail', 'Schriftrolle'],
-      ['Meeting', 'Ratsversammlung'],
-      ['Termin', 'Audienz'],
-      ['Projekt', 'Feldzug'],
-      ['Bug', 'Fluch'],
-      ['Fehler', 'Makel'],
-      ['lernen', 'studieren'],
-      ['kaufen', 'besorgen'],
-      ['aufräumen', 'die Halle herrichten']
-    ];
-
-    var body = lines.map(function (line) {
-      var out = line;
-      vocab.forEach(function (pair) {
-        var re = new RegExp('\\b' + pair[0] + '\\b', 'gi');
-        out = out.replace(re, pair[1]);
-      });
-      if (!/[.!?:]$/.test(out)) out += '.';
-      return '• Schreitet zur Tat: ' + out;
-    }).join('\n');
-
-    return header + '\n\n' + body + '\n\nVollbringt diese Tat, auf dass Ordnung und Ruhm im Reiche gewahrt bleiben.';
   }
 
   // DOM helpers
@@ -590,9 +527,6 @@
       objContainer.appendChild(row);
     });
 
-    // Undo button visibility
-    el('undoPhraseBtn').classList.toggle('hidden', !(state.undoQuestId && state.undoQuestId === q.Id));
-
     // Footer timestamps & complete button
     if (q.IsCompleted && q.CompletedAt) {
       el('detailTimestampText').textContent = 'Erstellt: ' + q.CreatedAt + ' • Abgeschlossen: ' + q.CompletedAt;
@@ -838,33 +772,6 @@
       if (!q) return;
       q.Notes = e.target.value;
       saveData();
-    });
-
-    el('phraseBtn').addEventListener('click', function () {
-      var q = getQuestById(state.selectedQuestId);
-      if (!q) return;
-      if (!q.Notes || !q.Notes.trim()) {
-        showToast('Bitte gib zuerst eine kurze Beschreibung ein.');
-        el('detailNotesInput').focus();
-        return;
-      }
-      state.undoSnapshot = q.Notes;
-      state.undoQuestId = q.Id;
-      q.Notes = phraseFantasy(q.Notes, q);
-      saveData();
-      renderDetail();
-      showToast('Beschreibung im Fantasy-Stil formuliert.');
-    });
-
-    el('undoPhraseBtn').addEventListener('click', function () {
-      var q = getQuestById(state.selectedQuestId);
-      if (!q || state.undoQuestId !== q.Id) return;
-      q.Notes = state.undoSnapshot || '';
-      state.undoSnapshot = null;
-      state.undoQuestId = null;
-      saveData();
-      renderDetail();
-      showToast('Ursprüngliche Beschreibung wiederhergestellt.');
     });
 
     el('completeQuestBtn').addEventListener('click', function () {
